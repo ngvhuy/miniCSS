@@ -1,0 +1,5 @@
+tree {
+  page #home {
+    text #a "Hi" @;
+  }
+}

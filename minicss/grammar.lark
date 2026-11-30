@@ -1,0 +1,41 @@
+start: item+
+
+?item: import_stmt
+     | use_theme
+     | tree_block
+     | style_block
+     | theme_def
+
+import_stmt: "import" STRING ";"
+use_theme: "use" "theme" STRING ";"
+
+tree_block: "tree" "{" element* "}"
+element: NAME id_sel? class_sel* STRING? inline? body
+body: ";"                  -> leaf
+    | "{" element* "}"     -> children
+inline: "[" decl (";" decl)* ";"? "]"
+
+style_block: "style" "{" rule* "}"
+theme_def: "theme" NAME "{" rule* "}"
+rule: selector "{" (decl ";")* "}"
+?selector: NAME            -> type_sel
+         | id_sel
+         | class_sel
+
+id_sel: ID_SEL | HEXCOLOR
+class_sel: CLASS_SEL
+
+decl: NAME ":" value
+?value: NAME | HEXCOLOR | LENGTH | INT | STRING
+
+HEXCOLOR.3: /#[0-9a-fA-F]{6}(?![A-Za-z0-9_-])/
+ID_SEL.2: /#[A-Za-z_][A-Za-z0-9_-]*/
+CLASS_SEL.2: /\.[A-Za-z_][A-Za-z0-9_-]*/
+LENGTH.2: /[0-9]+px/
+INT: /[0-9]+/
+NAME: /[A-Za-z_][A-Za-z0-9_-]*/
+STRING: /"[^"\n]*"/
+
+COMMENT: /\/\/[^\n]*/
+%ignore COMMENT
+%ignore /[ \t\r\n]+/

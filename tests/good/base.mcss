@@ -1,0 +1,5 @@
+style {
+  text   { color: black; size: 14; }
+  button { background: gray; color: black; }
+  #title { size: 20; color: navy; }
+}

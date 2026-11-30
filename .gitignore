@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+.claude/
+CLAUDE.md
+
+# course material, not part of the project
+*.pdf
+*.xlsx
+*.docx
