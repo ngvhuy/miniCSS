@@ -13,7 +13,7 @@ Both of us must be able to explain every file, so review each other's work.
 |---|---|---|
 | Lexer | `./run.sh --phase lex f.mcss` | done |
 | Parser | `./run.sh --phase parse f.mcss` | done |
-| AST | (used by sema) | todo |
+| AST | (used by sema) | done |
 | Semantic analysis | `./run.sh --phase sema f.mcss` | todo |
 | IR (opinion stacks) | `./run.sh --phase ir f.mcss` | todo |
 | Flattened output (bonus) | optional | todo |
@@ -32,11 +32,11 @@ Both of us must be able to explain every file, so review each other's work.
 
 ## Step 1: AST (Huy, by Dec 1)
 
-- [ ] `minicss/ast.py`: dataclasses `Document`, `Element`, `Rule`, `Theme`, `Selector`, `Value`.
+- [x] `minicss/ast.py`: dataclasses `Document`, `Element`, `Rule`, `Theme`, `Selector`, `Value`.
       Every node keeps `line` and `column` (needed for error messages).
-- [ ] Lark `Transformer` that turns the parse tree into the AST.
-- [ ] Values get typed here: `Color` (name or `#RRGGBB`), `Length` (`16px`), `Int`, `Bool` (`true/false`), `String`.
-- [ ] Unit test: `tests/good/page.mcss` gives the AST shown in the proposal (Layer 3).
+- [x] Lark `Transformer` that turns the parse tree into the AST.
+- [x] Values get typed here: `Color` (name or `#RRGGBB`), `Length` (`16px`), `Int`, `Bool` (`true/false`), `String`.
+- [x] Unit test: `tests/good/page.mcss` gives the AST shown in the proposal (Layer 3).
 
 ## Step 2: Semantic analysis (Shoyadbek, by Dec 3)
 
