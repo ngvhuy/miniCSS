@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def run(phase, path):
     p = subprocess.run([sys.executable, "-m", "minicss", "--phase", phase, str(path)],
-                       cwd=ROOT, capture_output=True, text=True)
+                       cwd=ROOT, capture_output=True, text=True, check=False)
     return p.returncode, p.stdout, p.stderr
 
 

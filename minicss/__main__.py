@@ -42,7 +42,7 @@ def main(argv=None):
     except CompileError as e:
         print(e.format(args.file), file=sys.stderr)
         return USER_ERROR
-    except Exception as e:  # a bug in the compiler, not in the input
+    except Exception as e:  # noqa: BLE001  (a bug in the compiler, not in the input)
         print(f"internal compiler error: {type(e).__name__}: {e}", file=sys.stderr)
         return INTERNAL_ERROR
     return OK
