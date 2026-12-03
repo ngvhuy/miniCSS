@@ -4,6 +4,7 @@ import sys
 from .ast import build_ast
 from .errors import CompileError
 from .frontend import parse, token_name, tokenize
+from .ir import build_ir, format_ir
 from .sema import analyze
 
 OK, INTERNAL_ERROR, USER_ERROR = 0, 1, 2
@@ -21,15 +22,16 @@ def run_parse(text, filename):
 
 
 def check(text, filename):
-    """Parse and analyze. Prints warnings; returns None if there were errors."""
-    result = analyze(build_ast(parse(text)), filename)
+    """Parse and analyze. Prints warnings; returns (None, None) if there were errors."""
+    document = build_ast(parse(text))
+    result = analyze(document, filename)
     for issue in result.issues:
         print(issue.format(), file=sys.stderr)
-    return None if result.errors else result
+    return (None, None) if result.errors else (document, result)
 
 
 def run_sema(text, filename):
-    result = check(text, filename)
+    _document, result = check(text, filename)
     if result is None:
         return USER_ERROR
     print("path\ttype\tclasses")
@@ -44,7 +46,15 @@ def run_sema(text, filename):
     return OK
 
 
-PHASES = {"lex": run_lex, "parse": run_parse, "sema": run_sema}
+def run_ir(text, filename):
+    document, result = check(text, filename)
+    if result is None:
+        return USER_ERROR
+    print(format_ir(build_ir(document, result)))
+    return OK
+
+
+PHASES = {"lex": run_lex, "parse": run_parse, "sema": run_sema, "ir": run_ir}
 
 
 def main(argv=None):

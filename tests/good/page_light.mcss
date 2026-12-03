@@ -1,0 +1,22 @@
+import "base.mcss";
+use theme "light";
+
+tree {
+  page #home {
+    box #header .card {
+      text #title "Welcome";
+      text #subtitle .muted "Compilers are fun";
+    }
+    button #buy .primary "Buy now" [color: yellow];
+  }
+}
+
+style {
+  .card    { padding: 16px; }
+  .muted   { color: gray; }
+  #title   { size: 24; }
+  .primary { background: blue; color: white; }
+}
+
+theme dark  { page { background: #222222; }  text { color: white; } }
+theme light { page { background: white; } }
