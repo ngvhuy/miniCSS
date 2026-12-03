@@ -120,7 +120,7 @@ def _walk_elements(elements, parent_path="", output=None, ids=None, issues=None,
     return output
 
 
-def _matches(selector, element):
+def matches(selector, element):
     if selector.kind == "id":
         return element.id == selector.name
     if selector.kind == "class":
@@ -130,7 +130,7 @@ def _matches(selector, element):
     return False
 
 
-def _value_text(value):
+def value_text(value):
     if isinstance(value, Length):
         return f"{value.px}px"
     if isinstance(value, Bool):
@@ -141,7 +141,7 @@ def _value_text(value):
 def _type_error(decl, expected, filename, issues):
     _issue(issues, "SEM005",
            f"property '{decl.name}' expects {TYPE_NAMES[expected]}, "
-           f"got {TYPE_NAMES[type(decl.value)]} '{_value_text(decl.value)}'",
+           f"got {TYPE_NAMES[type(decl.value)]} '{value_text(decl.value)}'",
            decl, filename)
 
 
@@ -172,14 +172,14 @@ def _validate_unmatched_decl(decl, types, filename, issues):
 
 def _validate_rule(rule, elements, filename, issues):
     matched_types = sorted({info.element.type for info in elements
-                            if _matches(rule.selector, info.element)})
+                            if matches(rule.selector, info.element)})
     if matched_types:
         for element_type in matched_types:
             for decl in rule.decls:
                 _validate_decl(decl, element_type, filename, issues)
         return
     _issue(issues, "SEM008",
-           f"rule '{_selector_text(rule.selector)}' matches no element",
+           f"rule '{selector_text(rule.selector)}' matches no element",
            rule, filename, warning=True)
     sel = rule.selector
     if sel.kind == "type" and sel.name not in ELEMENT_SCHEMA:
@@ -189,7 +189,7 @@ def _validate_rule(rule, elements, filename, issues):
         _validate_unmatched_decl(decl, types, filename, issues)
 
 
-def _selector_text(selector):
+def selector_text(selector):
     if selector.kind == "id":
         return f"#{selector.name}"
     if selector.kind == "class":
