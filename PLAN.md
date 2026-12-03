@@ -15,7 +15,7 @@ Both of us must be able to explain every file, so review each other's work.
 | Parser | `./run.sh --phase parse f.mcss` | done |
 | AST | (used by sema) | done |
 | Semantic analysis | `./run.sh --phase sema f.mcss` | done |
-| IR (opinion stacks) | `./run.sh --phase ir f.mcss` | todo |
+| IR (opinion stacks) | `./run.sh --phase ir f.mcss` | done |
 | Flattened output (bonus) | optional | todo |
 
 ## Rules for every phase
@@ -65,13 +65,13 @@ Put that table in one place in code (e.g. `minicss/schema.py`) so adding a prope
 
 ## Step 3: IR = opinion stacks (Huy, by Dec 4)
 
-- [ ] `minicss/ir.py`: for every (element path, property), list all opinions strong to weak:
+- [x] `minicss/ir.py`: for every (element path, property), list all opinions strong to weak:
       inline > theme > rules in this file (`#id` > `.class` > type) > import > default.
       Same level: the rule written later wins.
-- [ ] `--phase ir` prints the stacks like proposal Layer 5, and the winner of each stack.
-- [ ] Be ready to say what the IR does that the tree does not: rules are gone, each element has
+- [x] `--phase ir` prints the stacks like proposal Layer 5, and the winner of each stack.
+- [x] Be ready to say what the IR does that the tree does not: rules are gone, each element has
       its full list of opinions sorted by strength, defaults are filled in.
-- [ ] Test the "waterfall": `use theme "light"` gives `title.color = navy`, `subtitle.color = gray`.
+- [x] Test the "waterfall": `use theme "light"` gives `title.color = navy`, `subtitle.color = gray`.
 
 ## Step 4: Bonus, only if Steps 1–3 are done (Shoyadbek, Dec 5)
 

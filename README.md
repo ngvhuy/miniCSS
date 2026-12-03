@@ -14,6 +14,8 @@ Strength (strong to weak): inline > theme > rules in this file (`#id` > `.class`
 pip install -r requirements.txt
 ./run.sh --phase lex   tests/good/page.mcss
 ./run.sh --phase parse tests/good/page.mcss
+./run.sh --phase sema  tests/good/page.mcss
+./run.sh --phase ir    tests/good/page.mcss
 ```
 
 Exit codes: `0` program is fine, `2` error in the program, `1` bug in the compiler.
@@ -23,6 +25,10 @@ Exit codes: `0` program is fine, `2` error in the program, `1` bug in the compil
 ```
 minicss/grammar.lark   Lark grammar (LALR)
 minicss/frontend.py    lexer + parser, turns Lark errors into error codes
+minicss/ast.py         AST classes and the parse tree -> AST builder
+minicss/schema.py      element types, their properties, types and defaults
+minicss/sema.py        semantic checks, element paths, imports
+minicss/ir.py          opinion stacks: every opinion for every (element, property)
 minicss/__main__.py    command line, exit codes
 docs/errors.md         every error code the compiler can report
 tests/good, tests/bad  example programs
@@ -38,6 +44,6 @@ python -m unittest discover tests
 
 - [x] Lexer
 - [x] Parser
-- [ ] AST + semantic analysis
-- [ ] Composition IR (opinion stacks)
-- [ ] Resolution + flattened output
+- [x] AST + semantic analysis
+- [x] Composition IR (opinion stacks); the first opinion in each stack wins
+- [ ] Flattened output (bonus)
