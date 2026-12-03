@@ -1,0 +1,6 @@
+tree {
+  page #home {
+    text #b "One";
+    image #b;
+  }
+}

@@ -1,0 +1,2 @@
+import "sem007_cycle.mcss";
+style { page { padding: 1px; } }

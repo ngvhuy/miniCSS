@@ -1,0 +1,2 @@
+import "sem007_cycle_other.mcss";
+tree { page #home; }

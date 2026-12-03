@@ -44,5 +44,27 @@ class SemanticTest(unittest.TestCase):
             self.assertIn("SEM007", {e.code for e in result.errors})
 
 
+    def test_proposal_bad_example(self):
+        source = "tests/bad/proposal_bad.mcss"
+        text = (Path(__file__).resolve().parent.parent / source).read_text()
+        result = analyze(build_ast(parse(text)), source)
+        self.assertEqual([(e.line, e.code) for e in result.errors], [
+            (1, "SEM001"), (2, "SEM002"), (6, "SEM003"), (7, "SEM005"),
+            (8, "SEM006"), (8, "SEM004"), (13, "SEM005"),
+        ])
+        self.assertEqual([(w.line, w.code) for w in result.warnings], [(13, "SEM008")])
+        self.assertTrue(all(e.filename == source for e in result.errors))
+
+    def test_same_problem_reported_once(self):
+        text = ("tree { page #p { text #a; text #b .x; text #c .x; } }\n"
+                "style { .x { size: red; } }")
+        result = analyze(build_ast(parse(text)), "x.mcss")
+        self.assertEqual([e.code for e in result.errors], ["SEM005"])
+
+    def test_unmatched_rule_with_unknown_property(self):
+        result = analyze(build_ast(parse("tree { page #p; } style { #nope { colour: red; } }")),
+                         "x.mcss")
+        self.assertEqual([e.code for e in result.errors], ["SEM004"])
+
 if __name__ == "__main__":
     unittest.main()

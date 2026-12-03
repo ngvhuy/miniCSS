@@ -14,7 +14,7 @@ Both of us must be able to explain every file, so review each other's work.
 | Lexer | `./run.sh --phase lex f.mcss` | done |
 | Parser | `./run.sh --phase parse f.mcss` | done |
 | AST | (used by sema) | done |
-| Semantic analysis | `./run.sh --phase sema f.mcss` | todo |
+| Semantic analysis | `./run.sh --phase sema f.mcss` | done |
 | IR (opinion stacks) | `./run.sh --phase ir f.mcss` | todo |
 | Flattened output (bonus) | optional | todo |
 
@@ -40,9 +40,9 @@ Both of us must be able to explain every file, so review each other's work.
 
 ## Step 2: Semantic analysis (Shoyadbek, by Dec 3)
 
-- [ ] `minicss/sema.py`: build the element table with paths from nesting (`/home/header/title`).
-- [ ] Load imports relative to the importing file. Detect import cycles.
-- [ ] Checks and codes (from the proposal's `bad.mcss`):
+- [x] `minicss/sema.py`: build the element table with paths from nesting (`/home/header/title`).
+- [x] Load imports relative to the importing file. Detect import cycles.
+- [x] Checks and codes (from the proposal's `bad.mcss`):
 
 | Code | Check |
 |---|---|
@@ -54,9 +54,11 @@ Both of us must be able to explain every file, so review each other's work.
 | SEM006 | id used twice |
 | SEM007 | import cycle |
 
-- [ ] Rule that matches no element: warning only (stderr, exit stays 0). Decide if we keep it.
-- [ ] `--phase sema` on a good file prints the element table + `Semantic analysis: OK`.
-- [ ] One bad test file per code in `tests/bad/`, rows added to `docs/errors.md`.
+Warning SEM008: rule matches no element (exit code stays 0).
+
+- [x] Rule that matches no element: warning only (stderr, exit stays 0). Decide if we keep it.
+- [x] `--phase sema` on a good file prints the element table + `Semantic analysis: OK`.
+- [x] One bad test file per code in `tests/bad/`, rows added to `docs/errors.md`.
 
 Element types and allowed properties are in the proposal (table "Element types and their properties").
 Put that table in one place in code (e.g. `minicss/schema.py`) so adding a property is one edit.

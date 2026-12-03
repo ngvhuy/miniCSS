@@ -1,0 +1,3 @@
+use theme "blue";
+tree { page #home; }
+theme dark { page { background: black; } }

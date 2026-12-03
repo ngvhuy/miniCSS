@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from .ast import Bool, Color, Int, Length, String, build_ast
+from .ast import Bool, Length, build_ast
 from .errors import CompileError
 from .frontend import parse
 from .schema import ELEMENT_SCHEMA, TYPE_NAMES
@@ -57,11 +57,14 @@ def _issue(issues, code, message, node, filename, warning=False):
 
 
 def _load_imports(document, filename, issues, stack, visited, collected_rules):
-    """Load imported style files depth-first; imported rules stay weaker than local rules."""
-    filename = Path(filename).resolve()
+    """Load imported style files depth-first; imported rules stay weaker than local rules.
+
+    filename is the name shown in messages; stack holds resolved paths for cycle checks.
+    """
     for imp in document.imports:
-        target = (filename.parent / imp.path).resolve()
-        if target in stack or target == filename:
+        shown = (Path(filename).parent / imp.path).as_posix()
+        target = Path(shown).resolve()
+        if target in stack:
             _issue(issues, "SEM007",
                    f"import cycle detected through '{imp.path}'", imp, filename)
             continue
@@ -81,13 +84,13 @@ def _load_imports(document, filename, issues, stack, visited, collected_rules):
             continue
         except CompileError as exc:
             issues.append(SemanticIssue(
-                exc.code, exc.message, exc.line, exc.column, str(target)))
+                exc.code, exc.message, exc.line, exc.column, str(shown)))
             continue
-        _load_imports(imported_doc, target, issues, stack + (target,), visited,
+        _load_imports(imported_doc, shown, issues, stack + (target,), visited,
                       collected_rules)
         # Imported themes are not selected by the importing document; imports
         # contribute style rules, matching the project specification.
-        collected_rules.extend((rule, target) for rule in imported_doc.rules)
+        collected_rules.extend((rule, str(shown)) for rule in imported_doc.rules)
 
 
 def _walk_elements(elements, parent_path="", output=None, ids=None, issues=None,
@@ -127,38 +130,63 @@ def _matches(selector, element):
     return False
 
 
-def _validate_decl(decl, element, filename, issues):
-    schema = ELEMENT_SCHEMA.get(element.type)
+def _value_text(value):
+    if isinstance(value, Length):
+        return f"{value.px}px"
+    if isinstance(value, Bool):
+        return "true" if value.value else "false"
+    return str(value.value)
+
+
+def _type_error(decl, expected, filename, issues):
+    _issue(issues, "SEM005",
+           f"property '{decl.name}' expects {TYPE_NAMES[expected]}, "
+           f"got {TYPE_NAMES[type(decl.value)]} '{_value_text(decl.value)}'",
+           decl, filename)
+
+
+def _validate_decl(decl, element_type, filename, issues):
+    schema = ELEMENT_SCHEMA.get(element_type)
     if schema is None:
         return
     if decl.name not in schema:
         _issue(issues, "SEM004",
-               f"property '{decl.name}' is not allowed on '{element.type}'",
+               f"property '{decl.name}' is not allowed on '{element_type}'",
                decl, filename)
         return
     expected, _default = schema[decl.name]
     if not isinstance(decl.value, expected):
-        expected_name = TYPE_NAMES[expected]
-        actual_name = TYPE_NAMES[type(decl.value)]
-        actual_value = decl.value.value if hasattr(decl.value, "value") else decl.value.px
-        if isinstance(decl.value, Length):
-            actual_value = f"{decl.value.px}px"
-        _issue(issues, "SEM005",
-               f"property '{decl.name}' expects {expected_name}, got {actual_name} '{actual_value}'",
-               decl, filename)
+        _type_error(decl, expected, filename, issues)
+
+
+def _validate_unmatched_decl(decl, types, filename, issues):
+    """A rule with no matching element: the property must exist on one of the
+    types the selector could mean, with the right value type."""
+    expected = [ELEMENT_SCHEMA[t][decl.name][0] for t in types
+                if decl.name in ELEMENT_SCHEMA[t]]
+    if not expected:
+        _issue(issues, "SEM004", f"unknown property '{decl.name}'", decl, filename)
+    elif not any(isinstance(decl.value, e) for e in expected):
+        _type_error(decl, expected[0], filename, issues)
 
 
 def _validate_rule(rule, elements, filename, issues):
-    matches = [info.element for info in elements
-               if _matches(rule.selector, info.element)]
-    if not matches:
-        _issue(issues, "SEM008",
-               f"rule '{_selector_text(rule.selector)}' matches no element",
-               rule, filename, warning=True)
+    matched_types = sorted({info.element.type for info in elements
+                            if _matches(rule.selector, info.element)})
+    if matched_types:
+        for element_type in matched_types:
+            for decl in rule.decls:
+                _validate_decl(decl, element_type, filename, issues)
         return
-    for element in matches:
-        for decl in rule.decls:
-            _validate_decl(decl, element, filename, issues)
+    _issue(issues, "SEM008",
+           f"rule '{_selector_text(rule.selector)}' matches no element",
+           rule, filename, warning=True)
+    sel = rule.selector
+    if sel.kind == "type" and sel.name not in ELEMENT_SCHEMA:
+        return
+    types = [sel.name] if sel.kind == "type" else list(ELEMENT_SCHEMA)
+    for decl in rule.decls:
+        _validate_unmatched_decl(decl, types, filename, issues)
 
 
 def _selector_text(selector):
@@ -171,18 +199,19 @@ def _selector_text(selector):
 
 def analyze(document, filename):
     """Return a SemanticResult. All semantic errors are accumulated, not raised."""
-    filename = Path(filename).resolve()
+    filename = str(filename)
     issues = []
     elements = _walk_elements(document.tree, issues=issues, filename=filename)
 
     # Inline declarations are checked against the element they are attached to.
     for info in elements:
         for decl in info.element.inline:
-            _validate_decl(decl, info.element, filename, issues)
+            _validate_decl(decl, info.element.type, filename, issues)
 
     imported_rules = []
     visited = set()
-    _load_imports(document, filename, issues, (filename,), visited, imported_rules)
+    _load_imports(document, filename, issues, (Path(filename).resolve(),), visited,
+                  imported_rules)
 
     # The selected theme must exist in the main document.
     selected_theme = document.uses[0].name if document.uses else None
@@ -203,6 +232,10 @@ def analyze(document, filename):
         for rule in theme.rules:
             _validate_rule(rule, elements, filename, issues)
 
-    imported_files = sorted({source for _rule, source in imported_rules}, key=str)
+    imported_files = sorted({source for _rule, source in imported_rules})
+    # A rule that matches several elements of one type reports a problem once.
+    unique = {(i.filename, i.line, i.column, i.code, i.message): i for i in issues}
+    issues = sorted(unique.values(), key=lambda i: (i.filename != filename, i.filename,
+                                                    i.line, i.column))
     return SemanticResult(elements, imported_rules, imported_files, document.themes,
                           selected_theme, issues)

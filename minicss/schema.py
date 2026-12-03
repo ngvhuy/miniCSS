@@ -1,5 +1,5 @@
 """Central schema for miniCSS element types and their style properties."""
-from .ast import Color, Length, Int, Bool, String
+from .ast import Bool, Color, Int, Length, String
 
 ELEMENT_SCHEMA = {
     "page": {
