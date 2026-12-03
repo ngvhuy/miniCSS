@@ -26,7 +26,7 @@ class FrontendTest(unittest.TestCase):
             "garbage.mcss": "LEX002",
             "missing_semi.mcss": "PAR001",
             "unclosed.mcss": "PAR002",
-            "empty.mcss": "PAR002",
+            "empty.mcss": "LEX003",
         }
         for name, code_str in expected.items():
             with self.subTest(file=name):

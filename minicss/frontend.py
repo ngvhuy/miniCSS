@@ -22,10 +22,13 @@ def token_name(tok):
 
 def tokenize(text):
     try:
-        return list(_parser.lex(text))
+        tokens = list(_parser.lex(text))
     except UnexpectedCharacters as e:
         raise CompileError("LEX001", f"unexpected character {text[e.pos_in_stream]!r}",
                            e.line, e.column) from None
+    if not tokens:
+        raise CompileError("LEX003", "file is empty (no tokens)")
+    return tokens
 
 
 def parse(text):
