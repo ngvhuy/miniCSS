@@ -1,0 +1,14 @@
+import "missing.mcss";
+use theme "blue";
+
+tree {
+  page #home {
+    txt #a "Hi";
+    text #b "One" [size: red];
+    image #b [color: white];
+  }
+}
+
+style {
+  .card { padding: 16; }
+}
