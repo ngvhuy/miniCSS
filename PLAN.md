@@ -75,7 +75,8 @@ Put that table in one place in code (e.g. `minicss/schema.py`) so adding a prope
 
 ## Step 4: Bonus, only if Steps 1–3 are done (Shoyadbek, Dec 5)
 
-- [ ] Flattened `.mcss` output (proposal Layer 7) and/or a small HTML preview.
+- [x] Flattened `.mcss` output (proposal Layer 7): `./run.sh --phase flatten f.mcss`
+- [ ] (optional) small HTML preview
 
 ## Step 5: Docs and demo prep (both, Dec 5–6)
 
@@ -93,6 +94,30 @@ Put that table in one place in code (e.g. `minicss/schema.py`) so adding a prope
 - [ ] Delete this `PLAN.md`, run all tests, final push **by Dec 6**.
 
 ## How we work in git
+
+> **Reminder (Dec 4).** Twice now (`sema`, then `flatten`, both on Dec 3) files were uploaded on the
+> GitHub website straight to `main`, and some changed files were missing (`__main__.py`, test files).
+> Each time `main` was broken: 10/16 and then 5/32 tests failed, until it was fixed in a pull request.
+> `flatten.py` also expected `build_ir()` to return a dict, but the `build_ir()` on `main` returns a
+> list of `ElementIR`. Pull first, then build on what is really in `main`.
+>
+> Please, from now on:
+> 1. `git pull` before you start, so you work on the latest code.
+> 2. Use git, not "Add files via upload". `git status` shows **every** file you changed.
+> 3. Push to a branch and open a pull request. Do not push to `main` directly.
+> 4. Run `python -m unittest discover tests` and make sure all tests pass before you push.
+>
+> ```bash
+> git pull
+> git checkout -b my-change
+> # ... edit ...
+> python -m unittest discover tests
+> git status            # check nothing is missing
+> git add -A
+> git commit -m "Say what changed"
+> git push -u origin my-change
+> # then open the pull request on GitHub
+> ```
 
 - Pull before you start: `git pull --rebase`.
 - One branch per step (`ast`, `sema`, `ir`), open a pull request, the other one reviews and merges.

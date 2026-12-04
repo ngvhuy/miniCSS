@@ -3,6 +3,7 @@ import sys
 
 from .ast import build_ast
 from .errors import CompileError
+from .flatten import render_flattened
 from .frontend import parse, token_name, tokenize
 from .ir import build_ir, format_ir
 from .sema import analyze
@@ -54,7 +55,16 @@ def run_ir(text, filename):
     return OK
 
 
-PHASES = {"lex": run_lex, "parse": run_parse, "sema": run_sema, "ir": run_ir}
+def run_flatten(text, filename):
+    document, result = check(text, filename)
+    if result is None:
+        return USER_ERROR
+    print(render_flattened(document, result), end="")
+    return OK
+
+
+PHASES = {"lex": run_lex, "parse": run_parse, "sema": run_sema, "ir": run_ir,
+          "flatten": run_flatten}
 
 
 def main(argv=None):
