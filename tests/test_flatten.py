@@ -49,7 +49,7 @@ class FlattenTests(unittest.TestCase):
 
     def test_ir_keeps_strongest_opinion_first(self):
         document, result = self.load("page.mcss")
-        stacks = build_ir(document, result)
+        stacks = {el.path: el.stacks for el in build_ir(document, result)}
         title_color = stacks["/home/header/title"]["color"]
         self.assertEqual(title_color[0].source, "theme(dark) text")
         self.assertEqual(title_color[0].value.value, "white")
@@ -61,7 +61,7 @@ class FlattenTests(unittest.TestCase):
         source = ROOT / "tests/good/page.mcss"
         completed = subprocess.run(
             [sys.executable, "-m", "minicss", "--phase", "flatten", str(source)],
-            cwd=ROOT, text=True, capture_output=True,
+            cwd=ROOT, text=True, capture_output=True, check=False,
         )
         self.assertEqual(completed.returncode, 0, completed.stderr)
         flat_doc = build_ast(parse(completed.stdout))
@@ -79,7 +79,7 @@ class FlattenTests(unittest.TestCase):
         source = ROOT / "tests/bad/sem005_wrong_type.mcss"
         completed = subprocess.run(
             [sys.executable, "-m", "minicss", "--phase", "flatten", str(source)],
-            cwd=ROOT, text=True, capture_output=True,
+            cwd=ROOT, text=True, capture_output=True, check=False,
         )
         self.assertEqual(completed.returncode, 2)
         self.assertEqual(completed.stdout, "")
