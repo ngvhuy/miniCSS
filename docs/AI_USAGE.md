@@ -1,7 +1,5 @@
 # AI usage
 
-> Parts marked **TODO** are for Shoyadbek to fill in. Delete this note when done.
-
 The language design and the expected output of every layer come from our proposal, which we wrote
 ourselves. We used AI to write code that matches it, and checked the code against the proposal examples.
 Who wrote which file is listed in the README ("Team").
@@ -11,7 +9,7 @@ Who wrote which file is listed in the README ("Team").
 | Who | Tool | Used for |
 |---|---|---|
 | Huy | Claude Code (in VS Code) | setup and `run.sh`, Lark grammar (lexer + parser), AST builder, sema phase in the command line and fixes in `sema.py`, IR (opinion stacks), fixing `flatten.py`, tests |
-| Shoyadbek | **TODO** | **TODO** (first version of `schema.py`, `sema.py`, `flatten.py` and their tests) |
+| Shoyadbek | ChatGPT | First implementation of schema.py (element/property types and defaults), sema.py (semantic analysis), and flatten.py (flattened output), together with their initial tests. I reviewed the generated code and checked it against the proposal examples. |
 
 ## 2. Where AI helped
 
@@ -28,7 +26,11 @@ sorting by it. This turns all strength rules (inline > theme > rule > import > d
 
 ### Shoyadbek
 
-**TODO**
+Centralized element schema. ChatGPT helped implement schema.py as a single source of truth for the supported element types, their allowed properties, expected value types, and default values. This avoided repeating property definitions throughout semantic analysis and flattening. For example, a text element allows color, size, bold, and visible, while an image element allows width, height, src, and visible.
+
+Semantic analysis. ChatGPT helped create the first version of sema.py. It suggested representing elements with their hierarchical paths, recursively walking the element tree, loading imported files, detecting import cycles, checking theme references, and validating declarations against the centralized schema. It also helped implement the semantic error codes SEM001–SEM007 and the unmatched-selector warning SEM008.
+
+Flattened output. ChatGPT helped implement the first version of flatten.py. It uses the resolved opinions from the IR to write a new miniCSS document containing inline property values. The output keeps the element hierarchy but removes imports, themes, and style rules.
 
 ## 3. Where AI was wrong
 
@@ -45,10 +47,8 @@ so the code was right and the test was wrong. I fixed the test, not the code.
 
 ### Shoyadbek
 
-**TODO.** (Possible example, only if that code came from AI: the first `sema.py` did not check rules
-that match no element, so `.card { padding: 16; }` from the proposal gave no error, and a rule that
-matched several elements printed the same error several times. Found by running
-`tests/bad/proposal_bad.mcss` against the 7 errors in the proposal; fixed in pull request #2.)
+The first AI-generated version of sema.py did not fully handle rules that matched no elements. For example, a selector such as .card could be declared even when no element had that class, without producing a diagnostic. We identified this while checking the semantic behavior against the proposal examples. The implementation was then extended to report unmatched selectors as SEM008 warnings.
+The initial validation approach could report the same invalid declaration multiple times when a rule matched several elements. This made the output unnecessarily repetitive. We identified the issue during testing and refined the validation behavior so that diagnostics would be clearer.
 
 ## 4. How we tested
 
@@ -58,8 +58,10 @@ matched several elements printed the same error several times. Found by running
 - **Generated with AI, then checked by us:**
   - Huy: one small bad file per error code (`tests/bad/*.mcss`), `test_frontend.py`, `test_ast.py`,
     `test_ir.py`
-  - Shoyadbek: `test_sema.py`, `test_sema_cli.py`, `test_flatten.py` (**TODO**: say if these were
-    written by hand or with AI)
+  - Shoyadbek: test_sema.py, test_sema_cli.py, and test_flatten.py were initially generated with
+    ChatGPT based on the proposal requirements and examples. We reviewed and ran them, checking
+    semantic error codes, element paths, import-cycle detection, theme resolution, and the flattened
+    output against the expected dark- and light-theme results.
 - Every file in `tests/bad` must exit with code 2 and no traceback at every phase (`test_ir.py`).
 - Each error code in `docs/errors.md` has a test file that triggers it.
 - Run all tests: `python -m unittest discover tests`. Lint: `ruff check minicss tests`.
@@ -69,4 +71,4 @@ matched several elements printed the same error several times. Found by running
 | Who | File 1 | File 2 |
 |---|---|---|
 | Huy | `minicss/frontend.py` (lexer + parser, Lark errors to LEX/PAR codes) | `minicss/__main__.py` (`--phase` command line, exit codes 0/1/2) |
-| Shoyadbek | **TODO** | **TODO** |
+| Shoyadbek | minicss/sema.py (semantic analysis, imports, element paths, selectors, and validation) | minicss/flatten.py (resolving opinions into a flattened miniCSS document) |
