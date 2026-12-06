@@ -8,6 +8,20 @@ opinions, picks the winner by strength, and writes one flattened page.
 
 Strength (strong to weak): inline > theme > rules in this file (`#id` > `.class` > type) > import > default.
 
+## Team
+
+| | Huy (`ngvhuy`) | Shoyadbek (`Shoyadbek2006`) |
+|---|---|---|
+| Setup | repo, `run.sh`, exit codes, `__main__.py` (all `--phase` commands) | |
+| Lexer + parser | `grammar.lark`, `frontend.py`, `errors.py`, `test_frontend.py` | |
+| AST | `ast.py`, `test_ast.py` | |
+| Semantic analysis | sema phase in the command line, fixes in `sema.py` (unmatched rules, duplicate messages, file names), `tests/bad/sem*.mcss` | `schema.py`, first version of `sema.py` (SEM001–SEM008), `test_sema.py`, `test_sema_cli.py` |
+| IR | `ir.py`, `test_ir.py` | |
+| Flattened output (bonus) | fixed `flatten.py` for the current IR, `--phase flatten` | first version of `flatten.py`, `test_flatten.py` |
+| Docs | `README.md`, `docs/errors.md`, `docs/AI_USAGE.md` | own part of `docs/AI_USAGE.md` |
+
+The language design and the expected output of every layer come from our joint proposal.
+
 ## Run
 
 ```bash
