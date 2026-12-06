@@ -1,6 +1,6 @@
 # AI usage
 
-> Parts marked **TODO** must be written by the person named. Delete this note when done.
+> Parts marked **TODO** are for Shoyadbek to fill in. Delete this note when done.
 
 ## 1. Tools and phases
 
@@ -59,5 +59,5 @@ checked against the element types the selector could mean, and each problem is p
 
 | Who | File 1 | File 2 |
 |---|---|---|
-| Huy | **TODO** (suggestion: `minicss/ir.py`) | **TODO** (suggestion: `minicss/frontend.py`) |
-| Shoyadbek | **TODO** (suggestion: `minicss/sema.py`) | **TODO** (suggestion: `minicss/schema.py`) |
+| Huy | `minicss/frontend.py` (lexer + parser, Lark errors to LEX/PAR codes) | `minicss/__main__.py` (`--phase` command line, exit codes 0/1/2) |
+| Shoyadbek | **TODO** | **TODO** |
