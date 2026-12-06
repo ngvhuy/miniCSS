@@ -2,18 +2,20 @@
 
 > Parts marked **TODO** are for Shoyadbek to fill in. Delete this note when done.
 
+The language design and the expected output of every layer come from our proposal, which we wrote
+ourselves. We used AI to write code that matches it, and checked the code against the proposal examples.
+Who wrote which file is listed in the README ("Team").
+
 ## 1. Tools and phases
 
 | Who | Tool | Used for |
 |---|---|---|
-| Huy | Claude Code (in VS Code) | project setup and `run.sh`, Lark grammar (lexer + parser), AST builder, finishing and fixing semantic analysis, IR (opinion stacks), tests |
-| Shoyadbek | **TODO** | **TODO** (first version of `schema.py`, `sema.py`, `test_sema.py`, `test_sema_cli.py`) |
-
-We wrote the language design ourselves in the proposal (element types, properties, strength order,
-expected output of every layer). We used AI to write code that matches it, and we checked the code
-against the proposal examples.
+| Huy | Claude Code (in VS Code) | setup and `run.sh`, Lark grammar (lexer + parser), AST builder, sema phase in the command line and fixes in `sema.py`, IR (opinion stacks), fixing `flatten.py`, tests |
+| Shoyadbek | **TODO** | **TODO** (first version of `schema.py`, `sema.py`, `flatten.py` and their tests) |
 
 ## 2. Where AI helped
+
+### Huy
 
 **Lexer: `#home` vs `#222222`.** Both start with `#`. One is an id selector, the other a color.
 AI suggested two token rules with priorities in `grammar.lark`: `HEXCOLOR` (exactly 6 hex digits,
@@ -24,33 +26,40 @@ So `box #abcdef` still works as an id. Test: `test_hex_looking_id` in `tests/tes
 sorting by it. This turns all strength rules (inline > theme > rule > import > default,
 `#id` > `.class` > type, later wins) into one `sort` call in `minicss/ir.py`.
 
+### Shoyadbek
+
+**TODO**
+
 ## 3. Where AI was wrong
+
+### Huy
 
 **`run.sh` did not run on Windows.** AI's first `run.sh` used `python3` if the command existed.
 On Windows `python3` exists but is only a Microsoft Store shortcut, so every phase printed
-"Python was not found" and exited with 49. We saw it the first time we ran the tests from Git Bash.
+"Python was not found" and exited with 49. I saw it the first time I ran the tests from Git Bash.
 Fix: `run.sh` now checks that `python3 -c ""` really runs, and otherwise uses `python`.
 
 **A wrong test.** AI wrote `test_positions_are_kept` expecting the `size` in
-`text #a "Hi" [size: red];` at column 20. The test failed. We counted by hand: it is column 19,
-so the code was right and the test was wrong. We fixed the test, not the code.
+`text #a "Hi" [size: red];` at column 20. The test failed. I counted by hand: it is column 19,
+so the code was right and the test was wrong. I fixed the test, not the code.
 
-**Unchecked rules in semantic analysis.** The first version of `sema.py` did not check rules that
-match no element, so `.card { padding: 16; }` from our proposal gave no error. Rules that matched
-several elements also printed the same error several times. We found both by running
-`tests/bad/proposal_bad.mcss` and comparing with the 7 errors in the proposal. Now unmatched rules are
-checked against the element types the selector could mean, and each problem is printed once.
+### Shoyadbek
 
-**TODO (Shoyadbek):** one example from your own work, or remove this line.
+**TODO.** (Possible example, only if that code came from AI: the first `sema.py` did not check rules
+that match no element, so `.card { padding: 16; }` from the proposal gave no error, and a rule that
+matched several elements printed the same error several times. Found by running
+`tests/bad/proposal_bad.mcss` against the 7 errors in the proposal; fixed in pull request #2.)
 
 ## 4. How we tested
 
-- **Written by hand (in the proposal):** `tests/good/base.mcss`, `tests/good/page.mcss`,
+- **Written by hand (in our proposal):** `tests/good/base.mcss`, `tests/good/page.mcss`,
   `tests/bad/proposal_bad.mcss` and the expected output of every layer. These are the main checks:
-  the AST, the semantic errors and the IR stacks must match the proposal exactly.
-- **Generated with AI, then checked by us:** one small bad file per error code
-  (`tests/bad/sem001_*.mcss` … `sem007_*.mcss`, `bad_char`, `missing_semi`, `unclosed`, `empty`,
-  `garbage`) and the unit tests in `tests/test_*.py`.
+  the AST, the semantic errors, the IR stacks and the flattened page must match the proposal exactly.
+- **Generated with AI, then checked by us:**
+  - Huy: one small bad file per error code (`tests/bad/*.mcss`), `test_frontend.py`, `test_ast.py`,
+    `test_ir.py`
+  - Shoyadbek: `test_sema.py`, `test_sema_cli.py`, `test_flatten.py` (**TODO**: say if these were
+    written by hand or with AI)
 - Every file in `tests/bad` must exit with code 2 and no traceback at every phase (`test_ir.py`).
 - Each error code in `docs/errors.md` has a test file that triggers it.
 - Run all tests: `python -m unittest discover tests`. Lint: `ruff check minicss tests`.
