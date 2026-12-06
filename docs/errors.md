@@ -5,6 +5,7 @@ Warnings are printed as `file:line:col: warning[CODE]: message` and do not chang
 
 | Code   | Phase  | Meaning                                         | Example test                          |
 |--------|--------|-------------------------------------------------|---------------------------------------|
+| IO001  | input  | file does not exist or cannot be read           | `./run.sh --phase lex nofile.mcss`    |
 | LEX001 | lexer  | character that cannot start any token           | tests/bad/bad_char.mcss               |
 | LEX002 | lexer  | file is not valid UTF-8                         | tests/bad/garbage.mcss                |
 | LEX003 | lexer  | file is empty (only spaces or comments)         | tests/bad/empty.mcss                  |
